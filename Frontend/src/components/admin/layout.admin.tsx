@@ -23,7 +23,7 @@ import type { MenuProps } from 'antd';
 import { setLogoutAction } from '@/redux/slice/accountSlide';
 import { ALL_PERMISSIONS } from '@/config/permissions';
 
-const { Content, Footer, Sider } = Layout;
+const { Header, Content, Sider } = Layout;
 
 const LayoutAdmin = () => {
     const location = useLocation();
@@ -165,15 +165,32 @@ const LayoutAdmin = () => {
                         theme='light'
                         collapsible
                         collapsed={collapsed}
-                        onCollapse={(value) => setCollapsed(value)}>
-                        <div style={{ height: 32, margin: 16, textAlign: 'center' }}>
-                            <BugOutlined />  ADMIN
+                        onCollapse={(value) => setCollapsed(value)}
+                        style={{ borderRight: '1px solid #eef2f6' }}
+                    >
+                        <div
+                            style={{
+                                height: 40,
+                                margin: '12px 16px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: 8,
+                                fontWeight: 700,
+                                fontSize: 15,
+                                color: '#0f172a',
+                                letterSpacing: '0.04em',
+                            }}
+                        >
+                            <BugOutlined style={{ color: '#2563eb', fontSize: 18 }} />
+                            {!collapsed && <span>ADMIN</span>}
                         </div>
                         <Menu
                             selectedKeys={[activeMenu]}
                             mode="inline"
                             items={menuItems}
                             onClick={(e) => setActiveMenu(e.key)}
+                            style={{ borderInlineEnd: 'none' }}
                         />
                     </Sider>
                     :
@@ -185,30 +202,43 @@ const LayoutAdmin = () => {
                     />
                 }
 
-                <Layout>
+                <Layout style={{ background: '#f5f7fb' }}>
                     {!isMobile &&
-                        <div className='admin-header' style={{ display: "flex", justifyContent: "space-between", marginRight: 20 }}>
+                        <Header
+                            className='admin-header'
+                            style={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                background: "#ffffff",
+                                padding: "0 24px 0 8px",
+                                borderBottom: "1px solid #eef2f6",
+                                height: 64,
+                                lineHeight: "normal",
+                            }}
+                        >
                             <Button
                                 type="text"
                                 icon={collapsed ? React.createElement(MenuUnfoldOutlined) : React.createElement(MenuFoldOutlined)}
                                 onClick={() => setCollapsed(!collapsed)}
                                 style={{
                                     fontSize: '16px',
-                                    width: 64,
-                                    height: 64,
+                                    width: 48,
+                                    height: 48,
                                 }}
                             />
 
                             <Dropdown menu={{ items: itemsDropdown }} trigger={['click']}>
-                                <Space style={{ cursor: "pointer" }}>
-                                    Welcome {user?.name}
-                                    <Avatar> {user?.name?.substring(0, 2)?.toUpperCase()} </Avatar>
-
+                                <Space style={{ cursor: "pointer", fontWeight: 500, color: "#0f172a" }}>
+                                    <span>Welcome {user?.name}</span>
+                                    <Avatar style={{ backgroundColor: '#2563eb', fontWeight: 600 }}>
+                                        {user?.name?.substring(0, 2)?.toUpperCase()}
+                                    </Avatar>
                                 </Space>
                             </Dropdown>
-                        </div>
+                        </Header>
                     }
-                    <Content style={{ padding: '15px' }}>
+                    <Content style={{ padding: '20px 24px', background: '#f5f7fb' }}>
                         <Outlet />
                     </Content>
                     {/* <Footer style={{ padding: 10, textAlign: 'center' }}>
