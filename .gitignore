@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Playwright & E2E artifacts
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+e2e/.auth/
+
+# Environment variables (khuyến nghị ignore để tránh lộ secret)
+.env
+.env.local
+.env.*.local
+
+# Logs & OS & IDE
+logs/
+*.log
+.DS_Store
+.idea/
