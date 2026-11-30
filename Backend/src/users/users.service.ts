@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateUserDto, RegisterUserDto } from './dto/create-user.dto';
-import { UpdateProfileDto, UpdateUserDto } from './dto/update-user.dto';
+import { ChangePasswordDto, UpdateProfileDto, UpdateUserDto } from './dto/update-user.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { User as UserM, UserDocument } from './schemas/user.schema';
 import mongoose, { Model } from 'mongoose';
@@ -184,6 +184,43 @@ export class UsersService {
     }
 
     return updatedUser;
+  }
+
+  async changePassword(changePasswordDto: ChangePasswordDto, user: IUser) {
+    if (!mongoose.Types.ObjectId.isValid(user._id)) {
+      throw new BadRequestException('Không tìm thấy người dùng');
+    }
+
+    const foundUser = await this.userModel.findById(user._id);
+    if (!foundUser) {
+      throw new BadRequestException('Không tìm thấy người dùng');
+    }
+
+    const isMatch = this.isValidPassword(
+      changePasswordDto.currentPassword,
+      foundUser.password,
+    );
+    if (!isMatch) {
+      throw new BadRequestException('Mật khẩu hiện tại không chính xác');
+    }
+
+    if (changePasswordDto.currentPassword === changePasswordDto.newPassword) {
+      throw new BadRequestException('Mật khẩu mới phải khác mật khẩu hiện tại');
+    }
+
+    const hashPassword = this.getHashPassword(changePasswordDto.newPassword);
+    await this.userModel.updateOne(
+      { _id: user._id },
+      {
+        password: hashPassword,
+        updatedBy: {
+          _id: user._id,
+          email: user.email,
+        },
+      },
+    );
+
+    return 'ok';
   }
 
   async remove(id: string, user: IUser) {

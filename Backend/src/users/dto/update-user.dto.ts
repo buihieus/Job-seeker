@@ -1,7 +1,7 @@
 import { OmitType } from '@nestjs/mapped-types';
 import { Type } from 'class-transformer';
 import { CreateUserDto } from './create-user.dto';
-import { IsIn, IsNotEmpty, IsNumber, IsString, Max, Min } from 'class-validator';
+import { IsIn, IsNotEmpty, IsNumber, IsString, Max, Min, MinLength } from 'class-validator';
 
 export class UpdateUserDto extends OmitType(CreateUserDto, ['password'] as const) {
     @IsNotEmpty({ message: '_id không được để trống', })
@@ -29,4 +29,15 @@ export class UpdateProfileDto {
     @IsString({ message: 'Địa chỉ phải là chuỗi ký tự' })
     @IsNotEmpty({ message: 'Địa chỉ không được để trống' })
     address: string;
+}
+
+export class ChangePasswordDto {
+    @IsString({ message: 'Mật khẩu hiện tại phải là chuỗi ký tự' })
+    @IsNotEmpty({ message: 'Mật khẩu hiện tại không được để trống' })
+    currentPassword: string;
+
+    @IsString({ message: 'Mật khẩu mới phải là chuỗi ký tự' })
+    @MinLength(6, { message: 'Mật khẩu mới phải có ít nhất 6 ký tự' })
+    @IsNotEmpty({ message: 'Mật khẩu mới không được để trống' })
+    newPassword: string;
 }

@@ -1,14 +1,14 @@
 import { Avatar, Button, Col, Form, Input, InputNumber, Modal, Row, Select, Spin, Table, Tabs, Tag, message, notification } from "antd";
 import { isMobile } from "react-device-detect";
 import type { TabsProps } from 'antd';
-import { IResume, IUpdateProfile } from "@/types/backend";
+import { IChangePassword, IResume, IUpdateProfile } from "@/types/backend";
 import { useState, useEffect } from 'react';
-import { callFetchAccount, callFetchResumeByUser, callUpdateAccount } from "@/config/api";
+import { callChangePassword, callFetchAccount, callFetchResumeByUser, callUpdateAccount } from "@/config/api";
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { setUserLoginInfo } from "@/redux/slice/accountSlide";
-import { MailOutlined, SaveOutlined, UserOutlined } from "@ant-design/icons";
+import { KeyOutlined, LockOutlined, MailOutlined, SaveOutlined, UserOutlined } from "@ant-design/icons";
 
 interface IProps {
     open: boolean;
@@ -303,6 +303,157 @@ const UserUpdateInfo = () => {
     );
 };
 
+const UserChangePassword = () => {
+    const [form] = Form.useForm();
+    const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
+    const onFinish = async (values: IChangePassword & { confirmPassword: string }) => {
+        setIsSubmitting(true);
+        try {
+            const res = await callChangePassword({
+                currentPassword: values.currentPassword,
+                newPassword: values.newPassword,
+            });
+            if (res && res.data) {
+                form.resetFields();
+                message.success('Đổi mật khẩu thành công!');
+            } else {
+                const desc = Array.isArray(res?.message)
+                    ? res.message.join(', ')
+                    : res?.message || 'Không thể thay đổi mật khẩu.';
+                notification.error({
+                    message: 'Có lỗi xảy ra',
+                    description: desc,
+                });
+            }
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    return (
+        <div style={{ maxWidth: 520 }}>
+            <div
+                style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 14,
+                    padding: '14px 16px',
+                    marginBottom: 20,
+                    borderRadius: 12,
+                    background: '#f8fafc',
+                    border: '1px solid #e2e8f0',
+                }}
+            >
+                <div
+                    style={{
+                        width: 42,
+                        height: 42,
+                        borderRadius: 10,
+                        background: '#eff6ff',
+                        color: '#1677ff',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: 18,
+                        flexShrink: 0,
+                    }}
+                >
+                    <LockOutlined />
+                </div>
+                <div>
+                    <div style={{ fontSize: 15, fontWeight: 600, color: '#0f172a' }}>
+                        Bảo mật tài khoản
+                    </div>
+                    <div style={{ fontSize: 12.5, color: '#64748b', marginTop: 2 }}>
+                        Mật khẩu mới cần có ít nhất 6 ký tự và khác với mật khẩu hiện tại.
+                    </div>
+                </div>
+            </div>
+
+            <Form
+                form={form}
+                layout="vertical"
+                onFinish={onFinish}
+                autoComplete="off"
+            >
+                <Form.Item
+                    label="Mật khẩu hiện tại"
+                    name="currentPassword"
+                    rules={[
+                        { required: true, message: 'Vui lòng nhập mật khẩu hiện tại!' },
+                    ]}
+                >
+                    <Input.Password
+                        prefix={<KeyOutlined style={{ color: '#94a3b8' }} />}
+                        placeholder="Nhập mật khẩu hiện tại"
+                    />
+                </Form.Item>
+
+                <Form.Item
+                    label="Mật khẩu mới"
+                    name="newPassword"
+                    dependencies={['currentPassword']}
+                    rules={[
+                        { required: true, message: 'Vui lòng nhập mật khẩu mới!' },
+                        { min: 6, message: 'Mật khẩu mới phải có ít nhất 6 ký tự!' },
+                        ({ getFieldValue }) => ({
+                            validator(_, value) {
+                                if (!value || getFieldValue('currentPassword') !== value) {
+                                    return Promise.resolve();
+                                }
+                                return Promise.reject(
+                                    new Error('Mật khẩu mới phải khác mật khẩu hiện tại!')
+                                );
+                            },
+                        }),
+                    ]}
+                >
+                    <Input.Password
+                        prefix={<LockOutlined style={{ color: '#94a3b8' }} />}
+                        placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)"
+                    />
+                </Form.Item>
+
+                <Form.Item
+                    label="Xác nhận mật khẩu mới"
+                    name="confirmPassword"
+                    dependencies={['newPassword']}
+                    rules={[
+                        { required: true, message: 'Vui lòng xác nhận mật khẩu mới!' },
+                        ({ getFieldValue }) => ({
+                            validator(_, value) {
+                                if (!value || getFieldValue('newPassword') === value) {
+                                    return Promise.resolve();
+                                }
+                                return Promise.reject(
+                                    new Error('Mật khẩu xác nhận không khớp!')
+                                );
+                            },
+                        }),
+                    ]}
+                >
+                    <Input.Password
+                        prefix={<LockOutlined style={{ color: '#94a3b8' }} />}
+                        placeholder="Nhập lại mật khẩu mới"
+                    />
+                </Form.Item>
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
+                    <Button
+                        type="primary"
+                        htmlType="submit"
+                        icon={<SaveOutlined />}
+                        loading={isSubmitting}
+                    >
+                        Đổi mật khẩu
+                    </Button>
+                </div>
+            </Form>
+        </div>
+    );
+};
+
 const ManageAccount = (props: IProps) => {
     const { open, onClose } = props;
 
@@ -325,7 +476,7 @@ const ManageAccount = (props: IProps) => {
         {
             key: 'user-password',
             label: `Thay đổi mật khẩu`,
-            children: `//todo`,
+            children: <UserChangePassword />,
         },
     ];
 

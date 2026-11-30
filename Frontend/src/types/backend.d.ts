@@ -47,6 +47,11 @@ export interface IUpdateProfile {
     address: string;
 }
 
+export interface IChangePassword {
+    currentPassword: string;
+    newPassword: string;
+}
+
 export interface ICompany {
     _id?: string;
     name?: string;

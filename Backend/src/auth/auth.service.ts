@@ -3,7 +3,7 @@ import { UsersService } from 'src/users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import { IUser } from 'src/users/users.interface';
 import { RegisterUserDto } from 'src/users/dto/create-user.dto';
-import { UpdateProfileDto } from 'src/users/dto/update-user.dto';
+import { ChangePasswordDto, UpdateProfileDto } from 'src/users/dto/update-user.dto';
 import { ConfigService } from '@nestjs/config';
 import ms from 'ms';
 import { Response } from 'express';
@@ -199,6 +199,10 @@ export class AuthService {
                 permissions: temp?.permissions ?? [],
             },
         };
+    }
+
+    changePassword = async (user: IUser, changePasswordDto: ChangePasswordDto) => {
+        return this.usersService.changePassword(changePasswordDto, user);
     }
 
 }
