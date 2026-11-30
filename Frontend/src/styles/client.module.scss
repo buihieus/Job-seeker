@@ -72,6 +72,23 @@
     }
 }
 
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+}
+
+// ─── Header ────────────────────────────────────────────────────────────────
 .header-section {
     display: block;
     width: 100%;
@@ -123,6 +140,218 @@
     }
 }
 
+// ─── Homepage wrapper ───────────────────────────────────────────────────────
+.home-wrapper {
+    min-height: 100vh;
+    background-color: #f0f4f8;
+}
+
+// ─── Hero / Search ──────────────────────────────────────────────────────────
+.hero-section {
+    position: relative;
+    width: 100%;
+    min-height: 440px;
+    background: linear-gradient(135deg, #0f2027 0%, #203a43 40%, #2c5364 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+
+    // Decorative circles
+    &::before {
+        content: '';
+        position: absolute;
+        top: -80px;
+        right: -80px;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        background: rgba(22, 119, 255, 0.12);
+        animation: float 6s ease-in-out infinite;
+    }
+
+    &::after {
+        content: '';
+        position: absolute;
+        bottom: -60px;
+        left: -60px;
+        width: 240px;
+        height: 240px;
+        border-radius: 50%;
+        background: rgba(82, 196, 26, 0.08);
+        animation: float 8s ease-in-out infinite reverse;
+    }
+}
+
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 900px;
+    padding: 60px 24px 50px;
+    text-align: center;
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(22, 119, 255, 0.2);
+    border: 1px solid rgba(22, 119, 255, 0.4);
+    color: #69b1ff;
+    padding: 5px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 20px;
+    letter-spacing: 0.3px;
+}
+
+.hero-title {
+    color: #ffffff;
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin: 0 0 14px;
+    letter-spacing: -0.5px;
+
+    @media (max-width: 768px) {
+        font-size: 28px;
+    }
+}
+
+.hero-title-highlight {
+    background: linear-gradient(90deg, #1677ff, #40a9ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-subtitle {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 0 0 32px;
+}
+
+.hero-search-box {
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    text-align: left;
+
+    // Override Ant ProForm bottom margin
+    :global(.ant-pro-form) {
+        .ant-form-item {
+            margin-bottom: 0;
+        }
+    }
+}
+
+.hero-search-btn {
+    background: linear-gradient(135deg, #1677ff, #0958d9) !important;
+    border: none !important;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    box-shadow: 0 4px 15px rgba(22, 119, 255, 0.4) !important;
+    transition: all 0.3s ease !important;
+
+    &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(22, 119, 255, 0.5) !important;
+    }
+}
+
+.hero-tags {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.hero-tags-label {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 13px;
+}
+
+.hero-tag {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.85);
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+        background: rgba(22, 119, 255, 0.35);
+        border-color: rgba(22, 119, 255, 0.6);
+        color: #fff;
+    }
+}
+
+// ─── Stats strip ────────────────────────────────────────────────────────────
+.stats-strip {
+    background: #ffffff;
+    border-bottom: 1px solid #e8edf5;
+    padding: 32px 16px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.stats-inner {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.stat-card {
+    text-align: center;
+    padding: 10px 0;
+}
+
+.stat-icon {
+    font-size: 28px;
+    display: block;
+    margin-bottom: 6px;
+}
+
+.stat-value {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.stat-label {
+    font-size: 13px;
+    color: #8c9ab0;
+    margin-top: 4px;
+    font-weight: 500;
+}
+
+// ─── Section blocks ─────────────────────────────────────────────────────────
+.section-block {
+    padding-top: 48px;
+    padding-bottom: 48px;
+}
+
+.section-alt {
+    background: #ffffff;
+    border-top: 1px solid #e8edf5;
+    margin-top: 20px;
+}
+
+// ─── Job card section ────────────────────────────────────────────────────────
 .card-job-section {
     .empty {
         display: flex;
@@ -156,6 +385,8 @@
                 img {
                     width: 50px;
                     height: 50px;
+                    border-radius: 8px;
+                    object-fit: contain;
                 }
             }
 
@@ -164,47 +395,64 @@
 
                 .job-title {
                     overflow: hidden;
-                    color: #353535;
-                    font-weight: 600;
+                    color: #1a1a2e;
+                    font-weight: 700;
                     text-overflow: ellipsis;
                     text-align: left;
-                    margin-bottom: 10px;
+                    margin-bottom: 8px;
                     line-height: 1.3;
                     transition: .2s all;
-                    font-size: 17px;
+                    font-size: 16px;
                     display: -webkit-box;
                     -webkit-line-clamp: 2;
                     -webkit-box-orient: vertical;
+
+                    &:hover {
+                        color: #1677ff;
+                    }
                 }
 
                 .job-location {
                     padding-bottom: 5px;
+                    color: #5a6a85;
+                    font-size: 13px;
                 }
 
                 .job-updatedAt {
                     display: block;
                     float: right;
-                    color: #919191;
+                    color: #b0b8c9;
+                    font-size: 12px;
                 }
             }
         }
     }
 }
 
+// ─── Company section ─────────────────────────────────────────────────────────
 .company-section {
     .company-content {
-        padding-top: 50px;
+        padding-top: 0;
 
         .card-customize {
             height: 200px;
             width: 200px;
             margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            img {
+                max-width: 100%;
+                max-height: 100%;
+                object-fit: contain;
+                border-radius: 8px;
+            }
         }
     }
-
 }
 
-
+// ─── Shared section heading ───────────────────────────────────────────────────
 .home-section {
 
     .empty {
@@ -236,6 +484,30 @@
     }
 }
 
+// Section title used by CompanyCard / JobCard
+.title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #1a1a2e;
+    line-height: 1.3;
+    margin-bottom: 4px;
+    position: relative;
+    padding-left: 14px;
+
+    &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 4px;
+        height: 70%;
+        background: linear-gradient(180deg, #1677ff, #0958d9);
+        border-radius: 4px;
+    }
+}
+
+// ─── Detail job section ───────────────────────────────────────────────────────
 .detail-job-section {
     .header {
         margin: 20px 0;
