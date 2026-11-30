@@ -1,4 +1,4 @@
-import { IBackendRes, ICompany, IAccount, IUser, IModelPaginate, IGetAccount, IJob, IResume, IPermission, IRole } from '@/types/backend';
+import { IBackendRes, ICompany, IAccount, IUser, IModelPaginate, IGetAccount, IUpdateProfile, IJob, IResume, IPermission, IRole } from '@/types/backend';
 import axios from 'config/axios-customize';
 
 /**
@@ -15,6 +15,10 @@ export const callLogin = (username: string, password: string) => {
 
 export const callFetchAccount = () => {
     return axios.get<IBackendRes<IGetAccount>>('/api/v1/auth/account')
+}
+
+export const callUpdateAccount = (data: IUpdateProfile) => {
+    return axios.patch<IBackendRes<IGetAccount>>('/api/v1/auth/account', data)
 }
 
 export const callRefreshToken = () => {

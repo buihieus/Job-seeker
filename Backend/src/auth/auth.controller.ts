@@ -1,8 +1,9 @@
-import { Controller, Post, UseGuards, Req, Body, Res, Get } from '@nestjs/common';
+import { Controller, Post, UseGuards, Req, Body, Res, Get, Patch } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { Public, ResponseMessage, User } from 'src/decorator/customize';
 import { LocalAuthGuard } from './local-auth.guard';
 import { RegisterUserDto, UserLoginDto } from 'src/users/dto/create-user.dto';
+import { UpdateProfileDto } from 'src/users/dto/update-user.dto';
 import { Request, Response } from 'express';
 import { IUser } from 'src/users/users.interface';
 import { RolesService } from 'src/roles/roles.service';
@@ -41,9 +42,16 @@ export class AuthController {
     @ResponseMessage("Get user information")
     @Get('/account')
     async handleGetAccount(@User() user: IUser) {
-        const temp = await this.rolesService.findOne(user.role._id) as any;
-        user.permissions = temp.permissions;
-        return { user };
+        return this.authService.getProfile(user);
+    }
+
+    @ResponseMessage("Update user information")
+    @Patch('/account')
+    async handleUpdateAccount(
+        @User() user: IUser,
+        @Body() updateProfileDto: UpdateProfileDto,
+    ) {
+        return this.authService.updateProfile(user, updateProfileDto);
     }
 
     @Public()

@@ -21,6 +21,9 @@ export interface IAccount {
         _id: string;
         email: string;
         name: string;
+        age?: number;
+        gender?: string;
+        address?: string;
         role: {
             _id: string;
             name: string;
@@ -36,6 +39,13 @@ export interface IAccount {
 }
 
 export interface IGetAccount extends Omit<IAccount, "access_token"> { }
+
+export interface IUpdateProfile {
+    name: string;
+    age: number;
+    gender: string;
+    address: string;
+}
 
 export interface ICompany {
     _id?: string;

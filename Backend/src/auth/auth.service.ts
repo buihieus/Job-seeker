@@ -3,6 +3,7 @@ import { UsersService } from 'src/users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import { IUser } from 'src/users/users.interface';
 import { RegisterUserDto } from 'src/users/dto/create-user.dto';
+import { UpdateProfileDto } from 'src/users/dto/update-user.dto';
 import { ConfigService } from '@nestjs/config';
 import ms from 'ms';
 import { Response } from 'express';
@@ -39,7 +40,7 @@ export class AuthService {
     }
 
     async login(user: IUser, response: Response) {
-        const { _id, name, email, role, permissions } = user;
+        const { _id, name, email, age, gender, address, role, permissions } = user;
         const payload = {
             sub: "token login",
             iss: "from server",
@@ -66,6 +67,9 @@ export class AuthService {
                 _id,
                 name,
                 email,
+                age,
+                gender,
+                address,
                 role,
                 permissions
             },
@@ -96,7 +100,7 @@ export class AuthService {
             })
             let user = await this.usersService.findUserByToken(refreshToken);
             if (user) {
-                const { _id, name, email, role } = user;
+                const { _id, name, email, age, gender, address, role } = user;
                 const payload = {
                     sub: "token refresh",
                     iss: "from server",
@@ -130,6 +134,9 @@ export class AuthService {
                         _id,
                         name,
                         email,
+                        age,
+                        gender,
+                        address,
                         role,
                         permissions: temp?.permissions ?? []
                     }
@@ -146,6 +153,52 @@ export class AuthService {
         await this.usersService.updateUserToken("", user._id);
         response.clearCookie("refresh_token");
         return "ok";
+    }
+
+    getProfile = async (user: IUser) => {
+        const foundUser = await this.usersService.findOne(user._id) as any;
+        const temp = await this.rolesService.findOne(user.role._id) as any;
+        const permissions = temp?.permissions ?? [];
+
+        if (foundUser && typeof foundUser === 'object') {
+            return {
+                user: {
+                    _id: foundUser._id,
+                    name: foundUser.name,
+                    email: foundUser.email,
+                    age: foundUser.age,
+                    gender: foundUser.gender,
+                    address: foundUser.address,
+                    role: foundUser.role ?? user.role,
+                    permissions,
+                },
+            };
+        }
+
+        return {
+            user: {
+                ...user,
+                permissions,
+            },
+        };
+    }
+
+    updateProfile = async (user: IUser, updateProfileDto: UpdateProfileDto) => {
+        const updatedUser = await this.usersService.updateProfile(updateProfileDto, user) as any;
+        const temp = await this.rolesService.findOne(user.role._id) as any;
+
+        return {
+            user: {
+                _id: updatedUser._id,
+                name: updatedUser.name,
+                email: updatedUser.email,
+                age: updatedUser.age,
+                gender: updatedUser.gender,
+                address: updatedUser.address,
+                role: updatedUser.role ?? user.role,
+                permissions: temp?.permissions ?? [],
+            },
+        };
     }
 
 }

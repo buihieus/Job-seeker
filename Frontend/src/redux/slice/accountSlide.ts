@@ -19,6 +19,9 @@ interface IState {
         _id: string;
         email: string;
         name: string;
+        age?: number;
+        gender?: string;
+        address?: string;
         role: {
             _id: string;
             name: string;
@@ -43,6 +46,9 @@ const initialState: IState = {
         _id: "",
         email: "",
         name: "",
+        age: undefined,
+        gender: "",
+        address: "",
         role: {
             _id: "",
             name: "",
@@ -69,6 +75,9 @@ export const accountSlide = createSlice({
             state.user._id = action?.payload?._id;
             state.user.email = action.payload.email;
             state.user.name = action.payload.name;
+            state.user.age = action.payload.age;
+            state.user.gender = action.payload.gender;
+            state.user.address = action.payload.address;
             state.user.role = action?.payload?.role;
             state.user.permissions = action?.payload?.permissions;
         },
@@ -79,6 +88,9 @@ export const accountSlide = createSlice({
                 _id: "",
                 email: "",
                 name: "",
+                age: undefined,
+                gender: "",
+                address: "",
                 role: {
                     _id: "",
                     name: "",
@@ -108,6 +120,9 @@ export const accountSlide = createSlice({
                 state.user._id = action?.payload?.user?._id;
                 state.user.email = action.payload.user?.email;
                 state.user.name = action.payload.user?.name;
+                state.user.age = action.payload.user?.age;
+                state.user.gender = action.payload.user?.gender;
+                state.user.address = action.payload.user?.address;
                 state.user.role = action?.payload?.user?.role;
                 state.user.permissions = action?.payload?.user?.permissions;
             }

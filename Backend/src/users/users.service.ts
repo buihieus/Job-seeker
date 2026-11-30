@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateUserDto, RegisterUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
+import { UpdateProfileDto, UpdateUserDto } from './dto/update-user.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { User as UserM, UserDocument } from './schemas/user.schema';
 import mongoose, { Model } from 'mongoose';
@@ -154,6 +154,36 @@ export class UsersService {
         }
       });
     return updated;
+  }
+
+  async updateProfile(updateProfileDto: UpdateProfileDto, user: IUser) {
+    if (!mongoose.Types.ObjectId.isValid(user._id)) {
+      throw new BadRequestException('Không tìm thấy người dùng');
+    }
+
+    const updatedUser = await this.userModel
+      .findByIdAndUpdate(
+        user._id,
+        {
+          name: updateProfileDto.name.trim(),
+          age: Number(updateProfileDto.age),
+          gender: updateProfileDto.gender.toUpperCase(),
+          address: updateProfileDto.address.trim(),
+          updatedBy: {
+            _id: user._id,
+            email: user.email,
+          },
+        },
+        { new: true }
+      )
+      .select('-password')
+      .populate({ path: 'role', select: { name: 1, _id: 1 } });
+
+    if (!updatedUser) {
+      throw new BadRequestException('Không tìm thấy người dùng');
+    }
+
+    return updatedUser;
   }
 
   async remove(id: string, user: IUser) {
