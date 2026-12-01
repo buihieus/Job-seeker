@@ -1,10 +1,13 @@
-import { Col, Row, Statistic } from 'antd';
+import { Button, Col, Row } from 'antd';
 import {
     TeamOutlined,
     SolutionOutlined,
     GlobalOutlined,
     TrophyOutlined,
+    ArrowRightOutlined,
+    BankOutlined,
 } from '@ant-design/icons';
+import { useNavigate } from 'react-router-dom';
 import styles from 'styles/client.module.scss';
 import SearchClient from '@/components/client/search.client';
 import JobCard from '@/components/client/card/job.card';
@@ -18,6 +21,8 @@ const statsData = [
 ];
 
 const HomePage = () => {
+    const navigate = useNavigate();
+
     return (
         <div className={styles["home-wrapper"]}>
             {/* Hero / Search */}
@@ -53,6 +58,40 @@ const HomePage = () => {
             <div className={styles["section-alt"]}>
                 <div className={`${styles["container"]} ${styles["section-block"]}`}>
                     <JobCard />
+                </div>
+            </div>
+
+            {/* Bottom CTA Banner */}
+            <div className={styles["cta-section"]}>
+                <div className={styles["container"]}>
+                    <div className={styles["cta-banner"]}>
+                        <div className={styles["cta-content"]}>
+                            <h2>Sẵn sàng cho bước tiến tiếp theo trong sự nghiệp?</h2>
+                            <p>
+                                Hàng trăm vị trí lập trình viên, kỹ sư phần mềm và chuyên gia công nghệ
+                                đang chờ đón bạn ứng tuyển ngay hôm nay.
+                            </p>
+                        </div>
+                        <div className={styles["cta-actions"]}>
+                            <Button
+                                type="primary"
+                                size="large"
+                                icon={<ArrowRightOutlined />}
+                                onClick={() => navigate('/job')}
+                                className={styles["cta-btn-primary"]}
+                            >
+                                Khám phá việc làm
+                            </Button>
+                            <Button
+                                size="large"
+                                icon={<BankOutlined />}
+                                onClick={() => navigate('/company')}
+                                className={styles["cta-btn-secondary"]}
+                            >
+                                Xem các công ty
+                            </Button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

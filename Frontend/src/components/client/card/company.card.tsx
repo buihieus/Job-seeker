@@ -1,7 +1,8 @@
 import { callFetchCompany } from '@/config/api';
 import { convertSlug } from '@/config/utils';
 import { ICompany } from '@/types/backend';
-import { Card, Col, Divider, Empty, Pagination, Row, Spin } from 'antd';
+import { EnvironmentOutlined, RightOutlined } from '@ant-design/icons';
+import { Card, Col, Empty, Pagination, Row, Spin } from 'antd';
 import { useState, useEffect } from 'react';
 import { isMobile } from 'react-device-detect';
 import { Link, useNavigate } from 'react-router-dom';
@@ -46,7 +47,6 @@ const CompanyCard = (props: IProps) => {
         setIsLoading(false)
     }
 
-
     const handleOnchangePage = (pagination: { current: number, pageSize: number }) => {
         if (pagination && pagination.current !== current) {
             setCurrent(pagination.current)
@@ -71,31 +71,45 @@ const CompanyCard = (props: IProps) => {
                     <Row gutter={[20, 20]}>
                         <Col span={24}>
                             <div className={isMobile ? styles["dflex-mobile"] : styles["dflex-pc"]}>
-                                <span className={styles["title"]}>Nhà Tuyển Dụng Hàng Đầu</span>
+                                <div>
+                                    <div className={styles["title"]}>Nhà Tuyển Dụng Hàng Đầu</div>
+                                    <div className={styles["section-subtitle"]}>
+                                        Những công ty công nghệ uy tín đang tìm kiếm nhân tài
+                                    </div>
+                                </div>
                                 {!showPagination &&
-                                    <Link to="company">Xem tất cả</Link>
+                                    <Link to="company" className={styles["view-all-link"]}>
+                                        Xem tất cả <RightOutlined />
+                                    </Link>
                                 }
                             </div>
                         </Col>
 
                         {displayCompany?.map(item => {
                             return (
-                                <Col span={24} md={6} key={item._id}>
+                                <Col span={24} sm={12} md={6} key={item._id}>
                                     <Card
                                         onClick={() => handleViewDetailJob(item)}
-                                        style={{ height: 350 }}
+                                        className={styles["company-card"]}
                                         hoverable
                                         cover={
-                                            <div className={styles["card-customize"]} >
+                                            <div className={styles["company-logo-box"]}>
                                                 <img
-                                                    alt="example"
+                                                    alt={item.name || 'company logo'}
                                                     src={`${import.meta.env.VITE_BACKEND_URL}/images/company/${item?.logo}`}
                                                 />
                                             </div>
                                         }
                                     >
-                                        <Divider />
-                                        <h3 style={{ textAlign: "center" }}>{item.name}</h3>
+                                        <div className={styles["company-card-body"]}>
+                                            <h3 className={styles["company-name"]}>{item.name}</h3>
+                                            {item.address && (
+                                                <div className={styles["company-address"]}>
+                                                    <EnvironmentOutlined style={{ color: '#1677ff', flexShrink: 0 }} />
+                                                    <span>{item.address}</span>
+                                                </div>
+                                            )}
+                                        </div>
                                     </Card>
                                 </Col>
                             )

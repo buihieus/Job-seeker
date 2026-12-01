@@ -1,11 +1,11 @@
 import { callFetchJob } from '@/config/api';
-import { LOCATION_LIST, convertSlug, getLocationName } from '@/config/utils';
+import { convertSlug, getLocationName } from '@/config/utils';
 import { IJob } from '@/types/backend';
-import { EnvironmentOutlined, ThunderboltOutlined } from '@ant-design/icons';
-import { Card, Col, Empty, Pagination, Row, Spin } from 'antd';
+import { EnvironmentOutlined, RightOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { Card, Col, Empty, Pagination, Row, Spin, Tag } from 'antd';
 import { useState, useEffect } from 'react';
 import { isMobile } from 'react-device-detect';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import styles from 'styles/client.module.scss';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
@@ -22,21 +22,30 @@ const JobCard = (props: IProps) => {
     const [isLoading, setIsLoading] = useState<boolean>(false);
 
     const [current, setCurrent] = useState(1);
-    const [pageSize, setPageSize] = useState(5);
+    const [pageSize, setPageSize] = useState(showPagination ? 8 : 6);
     const [total, setTotal] = useState(0);
     const [filter, setFilter] = useState("");
     const [sortQuery, setSortQuery] = useState("sort=-updatedAt");
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
 
     useEffect(() => {
         fetchJob();
-    }, [current, pageSize, filter, sortQuery]);
+    }, [current, pageSize, filter, sortQuery, searchParams]);
 
     const fetchJob = async () => {
         setIsLoading(true)
         let query = `current=${current}&pageSize=${pageSize}`;
         if (filter) {
             query += `&${filter}`;
+        }
+        const skillsParam = searchParams.get('skills');
+        const locationParam = searchParams.get('location');
+        if (showPagination && skillsParam) {
+            query += `&skills=${skillsParam}`;
+        }
+        if (showPagination && locationParam) {
+            query += `&location=${locationParam}`;
         }
         if (sortQuery) {
             query += `&${sortQuery}`;
@@ -49,8 +58,6 @@ const JobCard = (props: IProps) => {
         }
         setIsLoading(false)
     }
-
-
 
     const handleOnchangePage = (pagination: { current: number, pageSize: number }) => {
         if (pagination && pagination.current !== current) {
@@ -74,9 +81,16 @@ const JobCard = (props: IProps) => {
                     <Row gutter={[20, 20]}>
                         <Col span={24}>
                             <div className={isMobile ? styles["dflex-mobile"] : styles["dflex-pc"]}>
-                                <span className={styles["title"]}>Công Việc Mới Nhất</span>
+                                <div>
+                                    <div className={styles["title"]}>Công Việc Mới Nhất</div>
+                                    <div className={styles["section-subtitle"]}>
+                                        Cơ hội việc làm IT hấp dẫn được cập nhật liên tục
+                                    </div>
+                                </div>
                                 {!showPagination &&
-                                    <Link to="job">Xem tất cả</Link>
+                                    <Link to="job" className={styles["view-all-link"]}>
+                                        Xem tất cả <RightOutlined />
+                                    </Link>
                                 }
                             </div>
                         </Col>
@@ -84,29 +98,62 @@ const JobCard = (props: IProps) => {
                         {displayJob?.map(item => {
                             return (
                                 <Col span={24} md={12} key={item._id}>
-                                    <Card size="small" title={null} hoverable
+                                    <Card
+                                        size="small"
+                                        title={null}
+                                        hoverable
+                                        className={styles["job-card"]}
                                         onClick={() => handleViewDetailJob(item)}
                                     >
                                         <div className={styles["card-job-content"]}>
                                             <div className={styles["card-job-left"]}>
                                                 <img
-                                                    alt="example"
+                                                    alt={item?.company?.name || 'company logo'}
                                                     src={`${import.meta.env.VITE_BACKEND_URL}/images/company/${item?.company?.logo}`}
                                                 />
                                             </div>
                                             <div className={styles["card-job-right"]}>
-                                                <div className={styles["job-title"]}>{item.name}</div>
-                                                <div className={styles["job-location"]}><EnvironmentOutlined style={{ color: '#58aaab' }} />&nbsp;{getLocationName(item.location)}</div>
-                                                <div><ThunderboltOutlined style={{ color: 'orange' }} />&nbsp;{(item.salary + "")?.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} đ</div>
-                                                <div className={styles["job-updatedAt"]}>{dayjs(item.updatedAt).fromNow()}</div>
+                                                <div className={styles["job-card-header"]}>
+                                                    <div className={styles["job-title"]}>{item.name}</div>
+                                                    {item.level && (
+                                                        <Tag color="blue" className={styles["job-level-tag"]}>
+                                                            {item.level}
+                                                        </Tag>
+                                                    )}
+                                                </div>
+                                                {item.company?.name && (
+                                                    <div className={styles["job-company-name"]}>
+                                                        {item.company.name}
+                                                    </div>
+                                                )}
+                                                <div className={styles["job-meta-row"]}>
+                                                    <span className={styles["job-location"]}>
+                                                        <EnvironmentOutlined style={{ color: '#1677ff' }} />
+                                                        &nbsp;{getLocationName(item.location)}
+                                                    </span>
+                                                    <span className={styles["job-salary"]}>
+                                                        <ThunderboltOutlined style={{ color: '#fa8c16' }} />
+                                                        &nbsp;{(item.salary + "")?.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} đ
+                                                    </span>
+                                                </div>
+                                                <div className={styles["job-card-footer"]}>
+                                                    <div className={styles["job-skills-list"]}>
+                                                        {item.skills?.slice(0, 3).map(skill => (
+                                                            <Tag key={skill} className={styles["job-skill-tag"]}>
+                                                                {skill}
+                                                            </Tag>
+                                                        ))}
+                                                    </div>
+                                                    <span className={styles["job-updatedAt"]}>
+                                                        {dayjs(item.updatedAt).fromNow()}
+                                                    </span>
+                                                </div>
                                             </div>
                                         </div>
-
                                     </Card>
                                 </Col>
                             )
                         })}
-
 
                         {(!displayJob || displayJob && displayJob.length === 0)
                             && !isLoading &&
